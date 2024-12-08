@@ -15,8 +15,13 @@ import { useMutation } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { MoreHorizontal, Trash } from "lucide-react"
+import { Download, MoreHorizontal, Trash } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
+
+import usePdfContent from "@/hooks/use-pdf-content"
+
+// @ts-ignore
+import html2pdf from 'html2pdf.js';
 
 interface MenuProps {
     documentId: Id<"documents">
@@ -27,6 +32,22 @@ export const Menu = ({
 }: MenuProps) => {
     const router = useRouter()
     const { user } = useUser()
+    const sliderRef = usePdfContent((state) => state.sliderRef);
+
+    const handleGeneratePdf = () => {
+        if (sliderRef) {
+            const opt = {
+                margin: 1,
+                filename: 'document.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' },
+            };
+            html2pdf().from(sliderRef.current).set(opt).save();
+        } else {
+            console.error('No element reference found.');
+        }
+    };
 
     const archive = useMutation(api.documents.archive)
 
@@ -45,12 +66,16 @@ export const Menu = ({
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button size="sm" variant="ghost">
-                    <MoreHorizontal className="h-4 w-4"/>
+                    <MoreHorizontal className="h-4 w-4" />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-60" align="end" alignOffset={8} forceMount>
+                <DropdownMenuItem onClick={handleGeneratePdf}>
+                    <Download className="h-4 w-4 mr-2" />
+                    Download
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={onArchive}>
-                    <Trash className="h-4 w-4 mr-2"/>
+                    <Trash className="h-4 w-4 mr-2" />
                     Delete
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -64,6 +89,6 @@ export const Menu = ({
 
 Menu.Skeleton = function MenuSkeleton() {
     return (
-        <Skeleton className="h-10 w-10"/>
+        <Skeleton className="h-10 w-10" />
     )
 }
