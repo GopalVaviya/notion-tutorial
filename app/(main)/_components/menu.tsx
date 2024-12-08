@@ -20,7 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 import usePdfContent from "@/hooks/use-pdf-content"
 
-// @ts-ignore
+// @ts-expect-error
 import html2pdf from 'html2pdf.js';
 
 interface MenuProps {
