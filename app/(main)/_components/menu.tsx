@@ -20,7 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 import usePdfContent from "@/hooks/use-pdf-content"
 
-// @ts-expect-error
+// @ts-expect-error: html2pdf lacks proper TypeScript definitions
 import html2pdf from 'html2pdf.js';
 
 interface MenuProps {
