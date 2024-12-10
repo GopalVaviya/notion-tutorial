@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import { Id } from "@/convex/_generated/dataModel"
-import { useUser } from "@clerk/clerk-react"
+import { Id } from "@/convex/_generated/dataModel";
+import { useUser } from "@clerk/clerk-react";
 
 import {
     DropdownMenu,
@@ -9,58 +9,58 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuSeparator
-} from "@/components/ui/dropdown-menu"
-import { useRouter } from "next/navigation"
-import { useMutation } from "convex/react"
-import { api } from "@/convex/_generated/api"
-import { toast } from "sonner"
-import { Button } from "@/components/ui/button"
-import { Download, MoreHorizontal, Trash } from "lucide-react"
-import { Skeleton } from "@/components/ui/skeleton"
+} from "@/components/ui/dropdown-menu";
+import { useRouter } from "next/navigation";
+import { useMutation } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Download, MoreHorizontal, Trash } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
-import usePdfContent from "@/hooks/use-pdf-content"
+import usePdfContent from "@/hooks/use-pdf-content";
 
-// @ts-expect-error: html2pdf lacks proper TypeScript definitions
-import html2pdf from 'html2pdf.js';
-
-interface MenuProps {
-    documentId: Id<"documents">
+let html2pdf: any;
+if (typeof window !== "undefined") {
+    html2pdf = require("html2pdf.js");
 }
 
-export const Menu = ({
-    documentId
-}: MenuProps) => {
-    const router = useRouter()
-    const { user } = useUser()
+interface MenuProps {
+    documentId: Id<"documents">;
+}
+
+export const Menu = ({ documentId }: MenuProps) => {
+    const router = useRouter();
+    const { user } = useUser();
     const sliderRef = usePdfContent((state) => state.sliderRef);
 
     const handleGeneratePdf = () => {
         if (sliderRef) {
             const opt = {
                 margin: 1,
-                filename: 'document.pdf',
-                image: { type: 'jpeg', quality: 0.98 },
+                filename: "document.pdf",
+                image: { type: "jpeg", quality: 0.98 },
                 html2canvas: { scale: 2 },
-                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' },
+                jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
             };
             html2pdf().from(sliderRef.current).set(opt).save();
         } else {
-            console.error('No element reference found.');
+            console.error("No element reference found.");
         }
     };
 
-    const archive = useMutation(api.documents.archive)
+    const archive = useMutation(api.documents.archive);
 
     const onArchive = () => {
-        const promise = archive({ id: documentId })
+        const promise = archive({ id: documentId });
         toast.promise(promise, {
             loading: "Moving to trash...",
             success: "Note moved to trash",
-            error: "Failed to archive note."
-        })
+            error: "Failed to archive note.",
+        });
 
-        router.push("/documents")
-    }
+        router.push("/documents");
+    };
 
     return (
         <DropdownMenu>
@@ -84,11 +84,9 @@ export const Menu = ({
                 </div>
             </DropdownMenuContent>
         </DropdownMenu>
-    )
-}
+    );
+};
 
 Menu.Skeleton = function MenuSkeleton() {
-    return (
-        <Skeleton className="h-10 w-10" />
-    )
-}
+    return <Skeleton className="h-10 w-10" />;
+};
